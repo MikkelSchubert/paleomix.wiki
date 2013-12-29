@@ -1,6 +1,6 @@
 Welcome to the pypeline wiki!
 
-1. [[Installation the pipeline software]]
+1. [[Installing the pipeline software]]
    1. [[Installing the BAM pipeline]]
    2. [[Installing the phylogenetic pipeline]]
 2. [[Setting default options]]

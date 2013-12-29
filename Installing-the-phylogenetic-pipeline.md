@@ -42,7 +42,7 @@ systems:
     $ make -f Makefile.SSE3.gcc
 
 
-## Testing the pipeline
+### Testing the pipeline
 An example project is included with the phylogenetic pipeline, and it is recommended to run this project in order to verify that the pipeline and required applications have been correctly installed. Note that running this example project requires that the BAM pipeline has already been installed (see [[here|Installing the bam pipeline]]):
 
     $ cd ~/install/pypeline/examples/phylo_pipeline/alignment/

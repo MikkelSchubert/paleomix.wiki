@@ -4,7 +4,7 @@ addition to a few modules. [Git](http://git-scm.com/) is recommended
 to ease upgrading of the pipeline (see below).
 
 
-## Obtaining the pipeline source-code
+### Obtaining the pipeline source-code
 To install a copy of the pipeline, create a git clone as follows:
 
     $ mkdir -p ~/install
@@ -19,7 +19,7 @@ or download a ZIP archive containing the repository:
     $ mv pypeline-master pypeline
 
 
-## Installing the pipeline
+### Installing the pipeline
 The least invasive installation is accomplished by updating your
 PYTHONPATH and PATH variables as follows (for Bash users):
 
@@ -42,7 +42,7 @@ Regardless of installation method, you may need to start a new Bash
 session for these changes to take effect.
 
 
-## Installing required modules 
+### Installing required modules 
 The pipeline requires [Pysam](https://code.google.com/p/pysam/)  v0.7.5+:
 
     $ curl -O https://pysam.googlecode.com/files/pysam-0.7.5.tar.gz

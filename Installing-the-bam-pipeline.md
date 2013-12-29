@@ -34,8 +34,11 @@ In addition, the JARs for the following programs are required:
 
 The Picard Tools JARs (.jar) files are expected to be located in ~/install/jar_root/ by default, but this behaviour may be changed using either the --jar-root command-line option, or the global configuration file (see [[here|Setting default options]]). The GATK JAR is only required if the user wishes to carry out local realignment near indels (recommended), and is expected to be placed in the same folder as the Picard Tools JARs.
 
-**WARNING:** If alignments are to be carried out against the human
-nuclear genome, chromosomes MUST be ordered by their number for GATK
-to work!  See the GATK
-[FAQ](http://www.broadinstitute.org/gatk/guide/topic?name=faqs#id1204)
-for more information.
+
+### Testing the pipeline
+An example project is included with the BAM pipeline, and it is recommended to run this project in order to verify that the pipeline and required applications have been correctly installed:
+
+    $ cd ~/install/pypeline/examples/bam_pipeline/
+    $ bam_pipeline run 000_makefile.yaml
+
+In case of errors, please consult the [[troubleshooting|Troubleshooting]] sections

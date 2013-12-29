@@ -7,7 +7,7 @@ required to run the pipeline.
  * [BEDTools](https://code.google.com/p/bedtools/) v2.16.0+
    ([Quinlan and Hall 2010](http://www.ncbi.nlm.nih.gov/pubmed/20110278))
  * [SAMTools](http://samtools.sourceforge.net) v0.1.18+
-   [[Li et al 2009](http://www.ncbi.nlm.nih.gov/pubmed/19505943))
+   ([Li et al 2009](http://www.ncbi.nlm.nih.gov/pubmed/19505943))
  * [Tabix](http://samtools.sourceforge.net/) v0.2.5
 
 Both the 'tabix' and the 'bgzip' executable from the Tabix package
@@ -40,3 +40,13 @@ Makefile.SSE3.gcc makefiles, which are compatible with most modern
 systems:
 
     $ make -f Makefile.SSE3.gcc
+
+
+## Testing the pipeline
+An example project is included with the phylogenetic pipeline, and it is recommended to run this project in order to verify that the pipeline and required applications have been correctly installed. Note that running this example project requires that the BAM pipeline has already been installed (see [[here|Installing the bam pipeline]]):
+
+    $ cd ~/install/pypeline/examples/phylo_pipeline/alignment/
+    $ ./setup.sh
+    $ bam_pipeline run 000_makefile.yaml
+    $ cd ../phylogeny
+    $ phylo_pipeline genotype+msa+phylogeny 000_makefile.yaml

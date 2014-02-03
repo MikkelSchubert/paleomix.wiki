@@ -1,10 +1,9 @@
-### Missing input files
+## 1. Pipeline prerequisites
+### 1.1. Missing input files
+### 1.2. Missing executables
+### 1.3. Version of executables not compatible with pipeline
 
-
-### Program dependencies
-
-
-### Failure during runtime 
+## 2. Failure during runtime 
 
 If a command fails while the pipeline is running (e.g. mapping, genotyping, validation of BAMs, etc.), the pipeline will print a message to the command-line and write a message to a log-file. The location of the log-file is specified using the --log-file command-line option. If --log-file is not specified, a time-stamped log-file is generated in the temporary folder specified using the --temp-root command-line option, and the location of this log-file is printed by the pipeline during execution:
 

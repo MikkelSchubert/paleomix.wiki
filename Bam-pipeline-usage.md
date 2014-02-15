@@ -175,8 +175,9 @@ as in the 'ExcludeReads' options. For example:
     ED209:
       ED209:
         ACGTTA:
-          Lane01: Single: reads/trimmed.fa.gz # Path to SE reads
-          Paired: reads/trimmed.{Pair}.fa.gz # Path to PE reads (must have {Pair} component)
+          Lane01: 
+            Single: reads/trimmed.fa.gz # Path to SE reads
+            Paired: reads/trimmed.{Pair}.fa.gz # Path to PE reads (must have {Pair} component)
 
 If reads have already been mapped, the BAM can be incorporated into
 the project, in which case the BAM is retagged using the specified

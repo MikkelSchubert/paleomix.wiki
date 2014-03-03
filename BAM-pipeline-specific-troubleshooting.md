@@ -11,7 +11,10 @@
    3. [Input file does not contain quality scores](#3.3.)
    4. [Input files in FASTA format / not in FASTQ format](#3.4.)
 4. [BWA](#4.)
-   1. [BWA prefix generated using different version of BWA](#4.1.)
+   1. [BWA prefix generated using different version of BWA / corrupt index](#4.1.):
+      1. [bwt_restore_sa] SA-BWT inconsistency: seq_len is not the same
+      2. [bns_restore_core] fail to open file './rCRS.fasta.nt.ann'
+      3. Segmentation faults
    2. [[gzclose] buffer error](#4.2.)
 5. [Validate BAM](#5.)
    1. [Both mates are marked as second / first of pair](#5.1.)
@@ -94,10 +97,18 @@ Note that the pipeline only supports FASTQ files as input for the trimming stage
 <a name="4.">
 ## 4. BWA
 <a name="4.1.">
-### 4.1. BWA prefix generated using different version of BWA
+### 4.1. BWA prefix generated using different version of BWA / corrupt index
 Between versions 0.5 and 0.6, BWA changed the binary format used to store the index sequenced produced using the command "bwa index". Version 0.7 is compatible with indexes generated using v0.6. The pipeline will attempt to detect the case where the current version of BWA does not correspond to the version used to generate the index, and will terminate if that is the case.
 
-As the two formats contain both contain files with the same names, the two formats cannot co-exist in the same location. Thus to resolve this issue, either create a new index in a new location, and update the makefile to use that location, or delete the old index files (path/to/prefix.fasta.*), and re-index it using the command "bwa index path/to/prefix.fasta".
+As the two formats contain both contain files with the same names, the two formats cannot co-exist in the same location. Thus to resolve this issue, either create a new index in a new location, and update the makefile to use that location, or delete the old index files (path/to/prefix.fasta.*), and re-index it by using the command "bwa index path/to/prefix.fasta", or by simply re-starting the pipeline.
+
+However, because the filenames used by v0.6+ is a subset of the filenames used by v0.5.x, it is possible to accidentally end up with a prefix that appears to be v0.5.x to the pipeline, but in fact contains a mix of v0.5.x and v0.6+ files. This situation, as well as corruption of the index, may result in the following errors:
+
+1. [bwt_restore_sa] SA-BWT inconsistency: seq_len is not the same
+2. [bns_restore_core] fail to open file './rCRS.fasta.nt.ann'
+3. Segmentation faults when running 'bwa aln'; these are reported as "SIGSEGV" in the file pipe.errors
+
+If this occurs, removing the old prefix files and generating a new index is advised (see above).
 
 <a name="4.2.">
 ### 4.2. [gzclose] buffer error

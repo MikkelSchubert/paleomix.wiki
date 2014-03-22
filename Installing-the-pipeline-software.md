@@ -1,7 +1,7 @@
 The following instructions apply to both pipelines included in the
-repository. The pipelines require [Python 2.7](http://python.org), in
-addition to a few modules. [Git](http://git-scm.com/) is recommended
-to ease upgrading of the pipeline (see below).
+repository. The pipelines require [Python 2.7](http://python.org) and
+the Pysam module. [Git](http://git-scm.com/) is recommended to ease
+upgrading of the pipeline (see below).
 
 
 ### Obtaining the pipeline source-code
@@ -16,7 +16,8 @@ or download a ZIP archive containing the repository:
     $ mkdir -p ~/install
     $ cd ~/install
     $ wget https://github.com/MikkelSchubert/pypeline/archive/master.zip
-    $ mv pypeline-master pypeline
+    $ unzip master.zip
+    $ mv paleomix-master pypeline
 
 
 ### Installing the pipeline

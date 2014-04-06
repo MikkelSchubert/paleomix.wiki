@@ -22,15 +22,20 @@
    3. [[gzclose] buffer error](#4.3.)
 5. [Validate BAM](#5.)
    1. [Both mates are marked as second / first of pair](#5.1.)
-   2. [Alignment start should != 0 because reference name != *.](#5.2)
+   2. [Read 'XYZ' found in multiple files](#5.2.)
+   3. [Alignment start should != 0 because reference name != *.](#5.3.)
 
 
 <a name="1.">
 ## 1. Makefiles
 <a name="1.1.">
 ### 1.1. Input files included multiple times in makefile
+This message is triggered if the same target includes one more more input files more than once each. This may be caused by using too broad wildcards, or simple mistakes. As including the same data multiple times is bound to bias downstream analysis, this must be fixed before the pipeline can be run.
+
 <a name="1.2.">
 ### 1.2. Target name used multiple times
+If running multiple makefiles in the same folder, it is important that the names given to targets in each makefile are unique, as the pipeline will otherwise mixfiles between different projects (see the section [[BAM pipeline file structure]] for more information). The PALEOMIX pipeline attempts to detect this, and prevents the pipeline from running in this case.
+
 
 <a name="2.">
 ## 2. General errors
@@ -154,7 +159,7 @@ On some systems, BWA may terminate with an "[gzclose] buffer error" error when m
 The resulting "bwa" executable must be placed in the PATH *before* the version of BWA built against the outdated version of zlib.
 
 <a name="5.">
-## 5. Validate BAM
+## 5. Validation of BAM files
 <a name="5.1.">
 ### 5.1. Both mates are marked as second / first of pair
 This error message may occur during validation of the final (realigned) BAM, if the input files specified for different libraries contained duplicates reads (*not* PCR duplicate). In that case, the final BAM will contain multiple copies of the same data, thereby risking a significant bias in downstream analyses. 

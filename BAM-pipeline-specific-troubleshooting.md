@@ -30,10 +30,25 @@
 ## 1. Makefiles
 <a name="1.1.">
 ### 1.1. Input files included multiple times in makefile
-This message is triggered if the same target includes one more more input files more than once each. This may be caused by using too broad wildcards, or simple mistakes. As including the same data multiple times is bound to bias downstream analysis, this must be fixed before the pipeline can be run.
+
+    Error reading makefiles: 
+        MakefileError:
+            Path included multiple times in target:
+                - Record 1: Name: ExampleProject,  Sample: Synthetic_Sample_1,  Library: ACGATA,  Barcode: Lane_1_001
+                - Record 2: Name: ExampleProject,  Sample: Synthetic_Sample_1,  Library: ACGATA,  Barcode: Lane_3_001
+                - Canonical path 1: /home/username/temp/bam_example/000_data/ACGATA_L1_R1_01.fastq.gz
+                - Canonical path 2: /home/username/temp/bam_example/000_data/ACGATA_L1_R2_01.fastq.gz
+
+
+This message is triggered if the same target includes one more more input files more than once each. This may be caused by using too broad wildcards, or simple mistakes. The message indicates the lane in which the files were included, as well as the "canonical" (i.e. following the resolution of symbolic links, etc.) path to each of the files. As including the same data multiple times is bound to bias downstream analysis, this must be fixed before the pipeline can be run.
 
 <a name="1.2.">
 ### 1.2. Target name used multiple times
+
+    Error reading makefiles: 
+        MakefileError:
+            Target name 'ExampleProject' used multiple times; output files would be clobbered!
+
 If running multiple makefiles in the same folder, it is important that the names given to targets in each makefile are unique, as the pipeline will otherwise mixfiles between different projects (see the section [[BAM pipeline file structure]] for more information). The PALEOMIX pipeline attempts to detect this, and prevents the pipeline from running in this case.
 
 
@@ -207,6 +222,16 @@ This problem should normally be detected early in the pipeline, as checks for th
 
 <a name="5.2.">
 ### 5.2. Read 'XYZ' found in multiple files
+
+    <Detect Input Duplication: 15 files>: Error occurred running command:
+         Read 'Seq_junk_682_0' found in multiple files:
+             - 'ExampleProject/rCRS/Synthetic_Sample_1/ACGATA/Lane_1_002/paired.minQ0.bam'
+             - 'ExampleProject/rCRS/Synthetic_Sample_1/ACGATA/Lane_1_001/paired.minQ0.bam'
+	
+        This indicates that the same data files have been included multiple times in the
+        project. Please review the input files used in this project, to ensure that each
+        set of data is included only once.
+
 This error indicates that the same read (identified by name, sequence and quality scores) has been found in multiple BAM files produced by the pipeline, indicating that the same reads have been included multiple times in the project. The message given indicates which files (and hence which samples/libraries and lanes  were affected (see the [[BAM pipeline file structure]] for information about the file-structure used by the BAM pipeline).
 
 This problem may result from the accidental concatenation of files provided to the pipeline, or from multiple copies of the same files being included in the wildcards specified in the makefile. As including the same sequencing reads multiple times are bound to bias downstream analyses (if it does not cause validation failure, see sub-section above), this must be fixed before the pipeline is re-started.

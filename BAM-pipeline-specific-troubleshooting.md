@@ -11,13 +11,18 @@
    3. [Input file does not contain quality scores](#3.3.)
    4. [Input files in FASTA format / not in FASTQ format](#3.4.)
 4. [BWA](#4.)
-   1. [BWA prefix generated using different version of BWA / corrupt index](#4.1.):
+   1. [Version specific issues:](#4.1.)
+      1. [Reads aligned to position zero](#4.1.1.)
+      2. [Assertion `re - rb == rlen' failed.](#4.1.2.)
+      3. [CIGAR and sequence length are inconsistent](#4.1.3.)
+   2. [BWA prefix generated using different version of BWA / corrupt index](#4.2.):
       1. [bwt_restore_sa] SA-BWT inconsistency: seq_len is not the same
       2. [bns_restore_core] fail to open file './rCRS.fasta.nt.ann'
       3. Segmentation faults
-   2. [[gzclose] buffer error](#4.2.)
+   3. [[gzclose] buffer error](#4.3.)
 5. [Validate BAM](#5.)
    1. [Both mates are marked as second / first of pair](#5.1.)
+   2. [Alignment start should != 0 because reference name != *.](#5.2)
 
 
 <a name="1.">
@@ -96,8 +101,28 @@ Note that the pipeline only supports FASTQ files as input for the trimming stage
 
 <a name="4.">
 ## 4. BWA
+
 <a name="4.1.">
-### 4.1. BWA prefix generated using different version of BWA / corrupt index
+<a name="BWA_version">
+### 4.1. Version specific issues
+The BAM pipeline has primarily been tested with BWA v0.5.x; this is due in part to a number of issues with the Backtrack algorithm in later versions of BWA. Currently there is no version of BWA 0.7.x for which bugs have not been observed (see sub-sections below), excepting BWA v0.7.0 which does however lack several important bug-fixes added to later versions (see the BWA changelog). Test-cases for these issues are included in the repository under tests/bwa/ and have [been reported](http://sourceforge.net/p/bio-bwa/mailman/message/31741810/) to the developers of BWA. 
+
+For this reason, using BWA 0.5.x is recommended. It is possible that BWA 0.6.x may work equally well, while offering a potential performance increase and index compatibility with 0.7.x (if needed), but these versions have not been tested extensively with the PALEOMIX pipeline.
+
+<a name="4.1.1.">
+#### 4.1.1. Reads aligned to position zero
+BWA versions 0.7.5 and later may produce reads mapped to position 0 of a reference sequence (normally used to indicate an unmapped read) when mapping paired-ended reads. This results in a Picard ValidateSamFile.jar rejecting the BAM file with the message that "Alignment start should != 0 because reference name != *". As noted above, the recommendation is to downgrade BWA to avoid this problem. See the comments about version specific BWA problems [above](#4.1.).
+
+<a name="4.1.2.">
+#### 4.1.2. Assertion `re - rb == rlen' failed.
+BWA versions 0.7.5 and later may fail with an assertion in "bwase.c" during the "sampe" call, resulting in an error message such as "[bwa_sai2sam_pe_core] refine gapped alignments... bwa: bwase.c:180: bwa_refine_gapped_core: Assertion `re - rb == rlen' failed". See the comments about version specific BWA problems [above](#4.1.).
+
+<a name="4.1.3.">
+#### 4.1.3. CIGAR and sequence length are inconsistent
+BWA versions 0.7.1 to 0.7.4 may produce alignments with CIGAR strings extending past the end of the sequence and / or reference sequence. This leads to SAMTools failing with the message "Parse error at line XYZ: CIGAR and sequence length are inconsistent". For this reason, the PALEOMIX pipeline requires BWA v0.7.5+. See the comments about version specific BWA problems [above](#4.1.).
+
+<a name="4.2.">
+### 4.2. BWA prefix generated using different version of BWA / corrupt index
 Between versions 0.5 and 0.6, BWA changed the binary format used to store the index sequenced produced using the command "bwa index". Version 0.7 is compatible with indexes generated using v0.6. The pipeline will attempt to detect the case where the current version of BWA does not correspond to the version used to generate the index, and will terminate if that is the case.
 
 As the two formats contain both contain files with the same names, the two formats cannot co-exist in the same location. Thus to resolve this issue, either create a new index in a new location, and update the makefile to use that location, or delete the old index files (path/to/prefix.fasta.*), and re-index it by using the command "bwa index path/to/prefix.fasta", or by simply re-starting the pipeline.
@@ -110,8 +135,8 @@ However, because the filenames used by v0.6+ is a subset of the filenames used b
 
 If this occurs, removing the old prefix files and generating a new index is advised (see above).
 
-<a name="4.2.">
-### 4.2. [gzclose] buffer error
+<a name="4.3.">
+### 4.3. [gzclose] buffer error
 On some systems, BWA may terminate with an "[gzclose] buffer error" error when mapping empty files (sometimes produced by AdapterRemoval). This is caused by a bug / regression in some versions of [zlib](http://www.zlib.net/), included with some distributions. As it is typically not possible to upgrade zlib without a full system update, BWA may instead be compiled using a up-to-date version of zlib, as shown here for zlib v1.2.8 and BWA v0.5.10:
 
     $ wget http://downloads.sourceforge.net/project/bio-bwa/bwa-0.5.10.tar.bz2
@@ -173,4 +198,14 @@ To identify the source of the problems, the problematic reads may be extracted f
 
 Note that both mate pairs are duplicated. The source of the reads may be determined using the "RG" tags (here "ACGATA" and "TGCTCA.1"), which for the pipeline corresponds to the library names. Once these are known, the corresponding FASTQ files may be examined to determine the source of the duplicate reads.
 
-Note that it is currently not possible to detect this problem for single-ended reads. Nor is it possible to detect if the duplicates are located within the same library, as these gets filtered by the duplicate removal step. The addition of an earlier, more comprehensive check for this problem is planned.
+This problem should normally be detected early in the pipeline, as checks for the inclusion of duplicate data has been implemented. Please see below.
+
+<a name="5.2.">
+### 5.2. Read 'XYZ' found in multiple files
+This error indicates that the same read (identified by name, sequence and quality scores) has been found in multiple BAM files produced by the pipeline, indicating that the same reads have been included multiple times in the project. The message given indicates which files (and hence which samples/libraries and lanes  were affected (see the [[BAM pipeline file structure]] for information about the file-structure used by the BAM pipeline).
+
+This problem may result from the accidental concatenation of files provided to the pipeline, or from multiple copies of the same files being included in the wildcards specified in the makefile. As including the same sequencing reads multiple times are bound to bias downstream analyses (if it does not cause validation failure, see sub-section above), this must be fixed before the pipeline is re-started.
+
+<a name="5.3.">
+### 5.3. Alignment start should != 0 because reference name != *.
+Please see the [section 4.1.1.](#4.1.1.) for the BWA bug that causes this problem.

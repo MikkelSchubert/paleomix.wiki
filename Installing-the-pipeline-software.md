@@ -44,9 +44,13 @@ session for these changes to take effect.
 
 
 ### Installing required modules 
-The pipeline requires [Pysam](https://code.google.com/p/pysam/)  v0.7.5+:
+The pipeline requires [Pysam](https://github.com/pysam-developers/pysam/)  v0.7.5+. The easiest way to install pysam is using the 'pip' command. The following commands installs Pysam for the current user only, to install it system-wide, simply remove the "--user" flag and sudo:
 
-    $ curl -O https://pysam.googlecode.com/files/pysam-0.7.5.tar.gz
-    $ tar xvzf pysam-0.7.5.tar.gz
-    $ cd pysam-0.7.5
+    $ pip install --user pysam
+
+Alternatively, Pysam may be installed manually:
+
+    $ curl -O https://pypi.python.org/packages/source/p/pysam/pysam-0.7.7.tar.gz
+    $ tar xvzf pysam-0.7.7.tar.gz
+    $ cd pysam-0.7.7
     $ python setup.py install --user

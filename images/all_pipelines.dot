@@ -1,5 +1,5 @@
 digraph G {
-    //graph [
+    graph [ dpi = 75 ];
     splines=ortho;
 
 	graph [splines=line] //, nodesep=1]

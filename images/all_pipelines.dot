@@ -1,0 +1,60 @@
+digraph G {
+    //graph [
+    splines=ortho;
+
+	graph [splines=line] //, nodesep=1]
+	node [shape=record,width=.1,height=.1];
+
+    subgraph cluster_bam_pipeline {
+        label = "BAM pipeline";
+	
+	    subgraph luster_trimming_pipeline {
+	        label = "Trimming pipeline";
+
+	        reads_raw -> reads_adapterremoval
+		reads_raw [label="Untrimmed SE or PE lane", shape="ellipse", style=filled, color="lightblue"]
+	        reads_adapterremoval [label="Adapter trimming, read filtering,\nand mate-collapse using 'AdapterRemoval'"]
+		reads_adapterremoval -> reads_trimmed
+		reads_trimmed [label="Trimmed, filtered, and collapsed reads", style=filled, color="darkolivegreen3"]
+
+	    }
+
+        reads_trimmed -> reads_mapping
+        reads_mapping [label="Mapping, sorting, PCR filtering, and analyses\nusing BWA/Bowtie2 and SAMTools"]
+	
+	reads_mapping -> reads_bams
+        reads_bams [label="Validated BAMs; coverage, depth,\nand summary statistics", style=filled, color="darkolivegreen3"]
+    }
+
+    subgraph cluster_phylo_pipeline {
+    	label = "Phylogenetic pipeline"
+
+    	reads_bams -> phylo_genotyping
+    	phylo_genotyping [label="Genotyping using SAMTools/BCFTools"]
+	phylo_genotyping -> phylo_filtered_vcf
+	phylo_filtered_vcf [label="Filtered genotyping calls\n(VCF records)", style=filled, color="darkolivegreen3"]
+ 
+
+    	phylo_filtered_vcf -> phylo_msa
+		phylo_msa [label="Sequence construction across samples\nand multiple sequence alignment"]
+
+    	phylo_msa -> phylo_examl
+    	phylo_examl [label="Phylogenetic ML inference using ExaML"]
+	phylo_examl -> phylo_tree
+	phylo_tree [label="Newick tree with bootstrap support",  style=filled, color="darkolivegreen3"]
+
+//    	phylo_msa -> paml
+//    	paml [label="PAML analyses"]
+    }
+ 
+    subgraph cluster_meta_pipeline {
+        label = "Metagenomic pipeline";
+
+    	reads_trimmed -> meta_analyses
+    	meta_analyses [label="Metagenomic analyses of libraries"]
+
+	meta_analyses -> meta_statistics
+	meta_statistics [label="Estimates of sample contents;\nvisulization using Krona", style=filled, color="darkolivegreen3"]
+    }
+ }
+

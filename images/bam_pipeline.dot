@@ -1,0 +1,106 @@
+digraph G {
+    node [shape=record,width=.1,height=.1];
+    splines=ortho;
+
+    subgraph {
+        label = "Lanes";
+
+        lane_1_reads -> lane_1_reads_validation -> lane_1_adapterremoval
+        lane_1_reads [label="Untrimmed SE or PE lane", shape="ellipse", style=filled, color="lightblue"]
+        lane_1_reads_validation [label="Validation of FASTQ files\nincluding Phred score offsets", style=filled, color="brown2"]
+
+        lane_1_reads_pretrimed -> lane_1_reads_pretrimed_validation -> lane_1_trimmed_bwa
+        lane_1_reads_pretrimed [label="Pretrimmed SE or PE lane", shape="ellipse", style=filled, color="lightblue"]
+        lane_1_reads_pretrimed_validation [label="Validation of FASTQ files\nincluding Phred score offsets", style=filled, color="brown2"]
+
+        lane_1_adapterremoval -> lane_1_trimmed_bwa
+        lane_1_adapterremoval [label="Adapter trimming, read filtering,\nand mate-collapse using 'AdapterRemoval'"]
+
+        lane_1_trimmed_bwa -> lane_1_trimmed_to_bam
+        lane_1_trimmed_bwa [label="Mapping using BWA or Bowtie2"]
+
+        lane_1_trimmed_to_bam -> lane_1_trimmed_to_fixmate
+        lane_1_trimmed_to_bam [label="Conversion from SAM to BAM\nand filtering of records"]
+
+        lane_1_trimmed_to_fixmate -> lane_1_trimmed_sort
+        lane_1_trimmed_to_fixmate [label="Correction of mate information\nusing 'samtools fixmate' (PE reads only)"]
+
+        lane_1_trimmed_sort -> lane_1_trimmed_calmd
+        lane_1_trimmed_sort [label="Sorting of alignments by position\nusing 'samtools sort'"]
+        lane_1_trimmed_calmd [label="Updating of NM and MD tags\nusing 'samtools calmd'"]
+
+        lane_1_trimmed_calmd -> lane_1_trimmed_validation
+
+        library_1_raw_bam -> library_1_bam_sorted_tagged
+        library_1_raw_bam [label="Already mapped reads\n(SAM or BAM)", shape="ellipse", style=filled, color="lightblue"]
+
+        library_1_bam_sorted_tagged -> lane_1_trimmed_validation
+        library_1_bam_sorted_tagged [label="Sorting and tagging\nwith read-group information"]
+
+        lane_2_etc -> lane_1_trimmed_validation
+        lane_2_etc [label="Additional lanes, ...", shape="diamond", style=filled, color="gold2"]
+
+        lane_1_trimmed_validation -> library_1_markduplicates
+        lane_1_trimmed_validation -> library_1_rmdup_collapsed
+        lane_1_trimmed_validation [label="Validation of BAM files using Picard\n'ValidateSamFile.jar', and detection of duplicate input;\nreads included multiple times in library", style=filled, color="brown2"]
+    }
+
+    subgraph  {
+        label = "Libraries";
+
+        library_1_rmdup_collapsed -> library_1_rmdup_validated -> library_1_mapdamage_model
+        library_1_rmdup_collapsed [label="PCR duplicate filtering of collapsed reads"]
+        library_1_rmdup_validated [label="Validation of BAM file using\nPicard 'ValidateSamFile.jar'", style=filled, color="brown2"]
+
+        library_1_markduplicates -> library_1_markdup_validated -> library_1_mapdamage_model
+        library_1_markduplicates [label="PCR duplicate filtering of non-collapsed\nreads using Picard MarkDuplicates.jar"]
+        library_1_markdup_validated [label="Validation of BAM file using\nPicard 'ValidateSamFile.jar'", style=filled, color="brown2"]
+
+        library_1_mapdamage_model -> library_1_mapdamage_rescale
+
+        library_1_mapdamage_rescale [label="Rescaling of putative post-mortem\ndamage derived mismatches"]
+
+        library_1_mapdamage_rescale -> sample_1
+//        library_1_mapdamage_rescale_validated [label="", style=filled, color="brown2"]
+
+        library_2_etc -> sample_1
+        library_2_etc [label="Additional libraries, ...", shape="diamond", style=filled, color="gold2"]
+
+    }
+
+    subgraph {
+        label = "Samples";
+
+        sample_1 -> sample_input_duplicates
+        sample_1 [label="Sample"]
+
+	sample_2 -> sample_input_duplicates
+        sample_2 [label="Additional samples, ...", shape="diamond", style=filled, color="gold2"]
+
+        sample_input_duplicates [label="Validation of BAM files using\nPicard 'ValidateSamFile.jar' and detection of duplicate input;\nreads included multiple times across samples", style=filled, color="brown2"]
+        sample_input_duplicates -> gatk_indel
+        gatk_indel [label="Training of the GATK Indel Realigner\nand local realignment of indels"]
+        
+    }
+
+    library_1_mapdamage_model -> mapDamage_models
+    library_1_mapdamage_model [label="Modeling of post-mortem damage\nusing mapDamage2.0"]
+
+    gatk_indel -> gatk_indel_calmd -> gatk_indel_validated
+    gatk_indel_calmd [label="Updating of NM and MD tags\nusing 'samtools calmd'"]
+    gatk_indel_validated [label="Validated BAM file\nusing Picard 'ValidateSamFile.jar'", style=filled, color="darkolivegreen3"]
+
+    gatk_indel_validated -> coverage
+    coverage [label="Coverage statistics", style=filled, color="darkolivegreen3"]
+    gatk_indel_validated -> depth_histograms
+    depth_histograms [label="Depth histograms", style=filled, color="darkolivegreen3"]
+    gatk_indel_validated -> mapDamage_models
+    mapDamage_models [label="mapDamage2.0 models of\npost-mortem DNA damage", style=filled, color="darkolivegreen3"]
+
+
+    // Force placement of "Additional ..." nodes
+    // The following creates invisible connections, resulting in these
+    // nodes being placed to the right side of the graph
+    lane_2_etc -> library_2_etc [style=invis]
+    library_2_etc -> sample_2 [style=invis]
+}

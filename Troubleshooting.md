@@ -1,9 +1,8 @@
 ##### Table of Contents  
 1. [Pipeline prerequisites](#1.)
    1. [Missing input files](#1.1.)
-   2. [Missing executables](#1.2.)
-   3. [Version of executables not compatible with pipeline](#1.3.) 
-   4. [Java Runtime Environment outdated / UnsupportedClassVersionError](#1.4.)
+   2. [Missing executables / Version of executables not compatible with pipeline](#1.2.)
+   3. [Java Runtime Environment outdated / UnsupportedClassVersionError](#1.3.)
 2. [Failure during runtime](#2.)
 
 
@@ -63,8 +62,8 @@ Or fail with a message similar to the following (abbreviated):
 This problem is typically caused by the GenomeAnalysisTK (GATK), which as of version 2.6 requires Java 1.7 ([see here](http://www.broadinstitute.org/gatk/guide/article?id=2846)). To solve this problem, you will need to either upgrade your copy of Java, or disable the use of GATK in the pipeline.
 
 
+<a name="2.">
 ## 2. Failure during runtime 
-
 If a command fails while the pipeline is running (e.g. mapping, genotyping, validation of BAMs, etc.), the pipeline will print a message to the command-line and write a message to a log-file. The location of the log-file is specified using the --log-file command-line option. If --log-file is not specified, a time-stamped log-file is generated in the temporary folder specified using the --temp-root command-line option, and the location of this log-file is printed by the pipeline during execution:
 
     2014-01-07 09:46:19

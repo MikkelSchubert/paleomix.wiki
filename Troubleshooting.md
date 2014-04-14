@@ -1,11 +1,50 @@
-## 1. Pipeline prerequisites
-### 1.1. Missing input files
-### 1.2. Missing executables
-### 1.3. Version of executables not compatible with pipeline
+##### Table of Contents  
+1. [Pipeline prerequisites](#1.)
+   1. [Missing input files](#1.1.)
+   2. [Missing executables](#1.2.)
+   3. [Version of executables not compatible with pipeline](#1.3.) 
+   4. [Java Runtime Environment outdated / UnsupportedClassVersionError](#1.4.)
+2. [Failure during runtime](#2.)
 
-<a name="1.4.">
+
+<a name="1.">
+## 1. Pipeline prerequisites
+<a name="1.1.">
+### 1.1. Missing input files
+
+Before start, the BAM and Phylogenetic pipeline checks for the presence of all required files. Should one or more files be missing, and the missing file is NOT created by the pipeline itself, an error similar to the following will be raised, and the pipeline will not proceed:
+
+    Required file does not exist, and is not created by a node:
+        Filename: 000_prefix/rCRS.fasta
+           Dependent node(s): [...]
+
+This typically happens if the Makefile contains typos, or if the required files have been moved since the last time the makefile was executed. To proceed, it is necessary to determine the current location of the files in question, and update the makefile.
+
+
+<a name="1.2.">
+### 1.2. Missing executables / Version of executables not compatible with pipeline
+Before starting to execute a makefile, the pipeline will check that the requisite programs are installed, and verify that the installed versions meet the minimum requirements. Should an executable be missing, an error similar to the following will be issued, and the pipeline will not run:
+
+    Required executables are missing:
+        bwa
+
+Alternatively, the installed version of a program may be too old:
+
+    Version requirement not met for 'Picard CreateSequenceDictionary.jar':
+        Path:     /usr/bin/java
+        Version:  v1.67
+        Required: at least v1.82
+
+If so, please refer to the documentation for the pipeline in question, and install/update the program to the version required by the pipeline. Note that the executable MUST be accessible by the PATH variable. If multiple versions of a program is installed, the version required by the pipeline must be first, which may be verified by using the "which" command:
+
+    $ which -a bwa
+    /home/username/bin/bwa
+    /usr/local/bin/bwa
+
+
+<a name="1.3.">
 <a name="JRE_outdated">
-### 1.4. Java Runtime Environment outdated / UnsupportedClassVersionError
+### 1.3. Java Runtime Environment outdated / UnsupportedClassVersionError
 
 If the version of the Java Runtime Environment (JRE) is too old, java programs may fail to run with the follow message: 
 

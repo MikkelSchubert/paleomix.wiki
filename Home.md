@@ -1,4 +1,4 @@
-Welcome to the pypeline wiki!
+Welcome to the PALEOMIX wiki!
 
 1. [[Overview]]
 2. [[Installing the pipeline software]]

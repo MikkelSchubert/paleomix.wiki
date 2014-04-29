@@ -1,7 +1,8 @@
 The following instructions apply to both pipelines included in the
 repository. The pipelines require [Python 2.7](http://python.org) and
 the Pysam module. [Git](http://git-scm.com/) is recommended to ease
-upgrading of the pipeline (see below).
+upgrading of the pipeline (see below). Note that the pipeline has been
+developed for 64 bit systems, and has not been tested on 32 bit systems!
 
 
 ### Obtaining the pipeline source-code

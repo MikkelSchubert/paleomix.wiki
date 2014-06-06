@@ -60,6 +60,9 @@ can be specified, but each name MUST be unique:
 
 Additional options for the prefixes are documented below.
 
+**IMPORTANT:** Note that the prefix path cannot contain characters or whitespace ("\\:?><|()) due to 
+
+
 **WARNING:** If alignments are to be carried out against the human
 nuclear genome, chromosomes MUST be ordered by their number for GATK
 to work!  See the GATK

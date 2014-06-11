@@ -5,7 +5,7 @@ The BAM pipeline uses a simple file structure which corresponds to the structure
         ACGATA: # Library 1
           Lane_1: 000_data/ACGATA_L1_R{Pair}_*.fastq.gz
 
-          Lane_2:
+          Lane_2: # Pre-trimmed reads:
             Single:             000_data/ACGATA_L2/reads.singleton.truncated.gz
             Collapsed:          000_data/ACGATA_L2/reads.collapsed.gz
             CollapsedTruncated: 000_data/ACGATA_L2/reads.collapsed.truncated.gz

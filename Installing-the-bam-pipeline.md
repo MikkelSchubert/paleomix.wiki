@@ -1,6 +1,6 @@
 The BAM pipeline requires the following programs:
 
- * [AdapterRemoval](http://code.google.com/p/adapterremoval/) v1.5+
+ * [AdapterRemoval](https://github.com/MikkelSchubert/adapterremoval/) v1.5+ (v2+ recommended)
    ([Lindgreen 2013](http://www.ncbi.nlm.nih.gov/pubmed/22748135))
  * [BEDTools](https://code.google.com/p/bedtools/) v2.16.0+
    ([Quinlan and Hall 2010](http://www.ncbi.nlm.nih.gov/pubmed/20110278))
